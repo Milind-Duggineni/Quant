@@ -1,0 +1,13 @@
+{
+    "initial_capital": 100000.0,
+    "start_date": "2023-01-01",
+    "end_date": "2023-12-31",
+    "data_path": "data/sample_bars.csv",
+    "output_dir": "outputs/backtest_demo",
+    "strategy_params": {
+        "short_window": 20,
+        "long_window": 50
+    },
+    "slippage_bps": 5,
+    "commission_rate": 0.001
+}

@@ -1,0 +1,26 @@
+# Use official Python runtime as a parent image
+FROM python:3.10-slim
+
+# Set work directory
+WORKDIR /app
+
+# Install system dependencies
+RUN apt-get update && apt-get install -y \
+    build-essential \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install python dependencies
+COPY pyproject.toml .
+# If you had a requirements.txt, you would copy it here. 
+# Since we are using pyproject.toml, we might need to install via pip directly if it has a setup.py or just install libs manually for MVP
+# For this MVP, let's assume we generate a requirements.txt or install the main libs
+RUN pip install --no-cache-dir pandas numpy scipy scikit-learn fastapi uvicorn sqlalchemy psycopg2-binary redis celery pydantic matplotlib plotly requests
+
+# Copy project
+COPY . .
+
+# Expose port
+EXPOSE 8000
+
+# Run the application
+CMD ["uvicorn", "src.api.main:app", "--host", "0.0.0.0", "--port", "8000"]

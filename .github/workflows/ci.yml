@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.10'
+        
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install pandas numpy scipy scikit-learn fastapi uvicorn sqlalchemy psycopg2-binary redis celery pydantic matplotlib plotly requests pytest
+        
+    - name: Run Tests
+      run: |
+        # Ensure src is in python path
+        export PYTHONPATH=$PYTHONPATH:.
+        pytest src/tests
+
+  build-docker:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Build API Image
+      run: docker build -t quantdev-api -f Dockerfile.api .
+      
+    - name: Build UI Image
+      run: docker build -t quantdev-ui ./ui
